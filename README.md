@@ -1,5 +1,13 @@
 # Home Offer Pricing & Experimentation Lab
 
+> **Question:** Can we make more competitive offers to home sellers while protecting resale margin and limiting downside risk?
+>
+> **Answer:** Not proven yet, so pilot it. A gradient-boosted valuation model (6.6% median error vs 9.8% for comparable sales, calibrated 80% ranges) makes an uncertainty-adjusted offer policy possible. In simulation it wins ~48% more deals at equal profit per offer, but with thinner margins, 39% more capital, a profit uplift indistinguishable from zero, and a break-even at a 2.9% resale decline. Recommendation: a randomised, capital-capped pilot in five screened markets with pre-registered stop rules.
+>
+> **Read first:** [Decision memo](docs/decision_memo.md) · [Pre-analysis plan](docs/pre_analysis_plan.md) · Dashboard: `streamlit run app/dashboard.py`
+>
+> *Valuation results use real King County sales; seller behaviour and costs are simulated and labelled as such.*
+
 ## Data cleaning: key findings
 - 2.45M recorded sales reduced to **240,150 arm's-length single-family sales (Jan 2015 - Dec 2026)**. Full step-by-step funnel: `reports/cleaning_funnel.md`.
 - **Deed-coding change in 2020:** King County shifted market sales from *Statutory Warranty Deed* (code 3) to *Warranty Deed* (code 2). Filtering on code 3 alone silently dropped ~95% of 2021-2026 sales. Both codes are now included.
