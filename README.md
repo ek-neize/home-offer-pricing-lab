@@ -16,3 +16,5 @@ For each sale, the 10 most similar homes sold in the same area during the prior 
 ![Where the comps baseline over- and undervalues](reports/figures/comps_bias.png)
 
 **Takeaways:** error and overvaluation rise with estimated value (winner's-curse risk on accepted offers); the stated range is overconfident; a few areas (e.g., 44, 66) are poorly served by comps. Full tables: `reports/comps_baseline_metrics.md`.
+
+**Bias diagnosis:** monthly bias rose from -0.6% (Apr) to +3.5% (Jul) as the market turned down after a June peak; the one-month-lagged index over-adjusted comps in Jul-Sep. But bias was also positive in May-Jun while prices were rising, pointing to a second cause: a county-wide median $/sqft index is sensitive to the mix of homes sold. A repeat-sales or area-level index is the planned fix.
