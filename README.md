@@ -70,3 +70,7 @@ Seller acceptance, holding, renovation and resale are synthetic assumptions; val
 ![Event studies vs. known effect](reports/figures/did_rollout.png)
 
 **Takeaways:** naive TWFE is biased under staggered launches even with parallel trends; pre-trend checks have little power and cannot see shocks that start at launch; a violated assumption can produce a tight interval that excludes the truth. Hence: randomise launch order, keep holdout markets, monitor local market indicators, and treat the seller-level RCT as primary evidence.
+
+## Decision dashboard
+`streamlit run app/dashboard.py` (after running `src/simulate_offers.py` and `src/build_dashboard_data.py`).
+Three tabs answer: **Where should we pilot?** (markets ranked by simulated contribution, filtered by valuation accuracy, bias, volume and local price trend), **How much downside can we tolerate?** (resale, holding-time and seller-sensitivity stress tests with a break-even map), **What evidence would make us stop?** (pre-registered stop rules and live price monitoring). Real data and simulated assumptions are labelled throughout.

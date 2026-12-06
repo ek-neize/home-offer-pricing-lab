@@ -248,3 +248,23 @@ np.savez("data/processed/sim_per_home.npz",
          prob_base=prob_b, contrib_base=contrib_b, prob_adj=prob_a, contrib_adj=contrib_a,
          est_value=est, hold_days_median=BASE["hold_days_median"], hold_days_sigma=BASE["hold_days_sigma"])
 print("Saved data/processed/sim_per_home.npz")
+
+# ---------- 10) Dashboard inputs: per-home results and a downside grid (Lesson 6) ----------
+pd.DataFrame({
+    "pin": h["pin"], "sale_date": h["sale_date"], "uncertainty": h["uncertainty"],
+    "prob_base": prob_b, "exp_contrib_base": prob_b * contrib_b,
+    "prob_adj": prob_a, "exp_contrib_adj": prob_a * contrib_a,
+}).to_csv("data/processed/per_home.csv", index=False)
+
+grid = []
+for shock in np.round(np.arange(-0.10, 0.051, 0.01), 2):
+    for hold_mult in [1.0, 1.5, 2.0, 3.0]:
+        for beta in [15.0, 25.0, 35.0, 50.0]:
+            p = {**BASE, "resale_shock": shock, "accept_beta": beta,
+                 "hold_days_median": BASE["hold_days_median"] * hold_mult}
+            w = world(p)
+            for label, d0, lam in [("Baseline", base_pt["d0"], 0.0), ("Uncertainty-adjusted", adj_pt["d0"], adj_lam)]:
+                grid.append({"resale_shock": shock, "hold_mult": hold_mult, "accept_beta": beta,
+                             "policy": label, **summarize(*evaluate(d0, lam, p, w))})
+pd.DataFrame(grid).to_csv("data/processed/downside_grid.csv", index=False)
+print("Saved data/processed/per_home.csv and data/processed/downside_grid.csv")
