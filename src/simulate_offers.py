@@ -239,3 +239,12 @@ fig.suptitle(f"SIMULATED offer policies on real valuation errors ({n:,} King Cou
              fontsize=12, color=TEXT, linespacing=1.4)
 fig.savefig("reports/figures/offer_policy_simulation.png", dpi=160)
 print("\nSaved reports/figures/offer_policy_simulation.png")
+
+# ---------- 9) Save per-home results for the experiment design (Lesson 5) ----------
+Path("data/processed").mkdir(parents=True, exist_ok=True)
+prob_b, contrib_b, _, _ = evaluate(base_pt["d0"], 0.0, BASE, w0)
+prob_a, contrib_a, _, _ = evaluate(adj_pt["d0"], adj_lam, BASE, w0)
+np.savez("data/processed/sim_per_home.npz",
+         prob_base=prob_b, contrib_base=contrib_b, prob_adj=prob_a, contrib_adj=contrib_a,
+         est_value=est, hold_days_median=BASE["hold_days_median"], hold_days_sigma=BASE["hold_days_sigma"])
+print("Saved data/processed/sim_per_home.npz")
