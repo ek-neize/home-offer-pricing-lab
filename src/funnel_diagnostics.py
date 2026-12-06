@@ -22,7 +22,7 @@ SELECT code, COUNT(*) AS n
 FROM (
   SELECT UNNEST(string_split(sale_warning, ' ')) AS code
   FROM stg_sales
-  WHERE sale_date >= DATE '2015-01-01' AND principal_use = 6 AND sale_instrument = 3
+  WHERE sale_date >= DATE '2015-01-01' AND principal_use = 6 AND sale_instrument IN (2, 3)
     AND sale_reason = 1 AND sale_price >= 50000 AND sale_warning IS NOT NULL
 )
 WHERE code <> ''
