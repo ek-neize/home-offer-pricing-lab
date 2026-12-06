@@ -18,3 +18,15 @@ For each sale, the 10 most similar homes sold in the same area during the prior 
 **Takeaways:** error and overvaluation rise with estimated value (winner's-curse risk on accepted offers); the stated range is overconfident; a few areas (e.g., 44, 66) are poorly served by comps. Full tables: `reports/comps_baseline_metrics.md`.
 
 **Bias diagnosis:** monthly bias rose from -0.6% (Apr) to +3.5% (Jul) as the market turned down after a June peak; the one-month-lagged index over-adjusted comps in Jul-Sep. But bias was also positive in May-Jun while prices were rising, pointing to a second cause: a county-wide median $/sqft index is sensitive to the mix of homes sold. A repeat-sales or area-level index is the planned fix.
+
+## Checkpoint 2: Gradient-boosted valuation vs. comps (held-out Apr - Sep 2026)
+LightGBM on ~229k prior sales; target = log(price / lagged market index) so the model never extrapolates time. 80% ranges calibrated by split conformal prediction on Oct 2025 - Mar 2026, per estimated-value band.
+
+| Same 8,117 homes | Median abs. error | Within 10% | Median bias | 80% range coverage |
+|---|---|---|---|---|
+| Comps baseline | 9.8% | 50.8% | +2.0% | 67.4% |
+| Gradient boosting | **7.4%** | **62.8%** | +2.7% | **80.2%** |
+
+![GBM vs comps by value band](reports/figures/gbm_vs_comps.png)
+
+**Takeaways:** GBM wins in every band and its ranges hold out of time. Downside ranges are wider than upside (e.g., 0.80x-1.13x at $1-1.5M). Overvaluation persists, concentrated at $800k-1.5M; next step tests recency weighting.
