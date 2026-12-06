@@ -56,3 +56,17 @@ Seller acceptance, holding, renovation and resale are synthetic assumptions; val
 ![Offer policy trade-off and stress tests](reports/figures/offer_policy_simulation.png)
 
 **Findings:** (1) Uncertainty score is informative, mainly for the least-certain fifth (9.2% error vs 5.3%). (2) Adjusted policy can win ~48% more deals at equal contribution, but with thinner margins and ~39% more capital. (3) Profit uplift of $276/offer is not distinguishable from zero (95% CI -$76 to $653) -> needs a pilot. (4) Break-even at a ~2.7% resale decline during holding. (5) Results flip negative if sellers are more price-sensitive than assumed; seller price sensitivity is the key unknown a pilot must measure. (6) Adjusted policy matches or beats baseline in every stress scenario.
+
+## Checkpoint 4: Experiment design and causal validation (SIMULATED)
+- **Pre-analysis plan** (`docs/pre_analysis_plan.md`): property-level randomisation stratified by market x value band; acceptance tested for superiority (~6 months), contribution for non-inferiority ($500 margin, ~16 months), staged decision, stop rules. Profit superiority would need ~13 years at pilot volume (per-offer SD $41k vs. $2.5k mean), so it is reported as an estimate, not a test. See `reports/power_analysis.md`.
+- **Staggered rollout** across 40 markets with a known effect (`reports/did_rollout.md`):
+
+| Scenario | Staggered DiD bias | Naive TWFE bias | Pre-trend check flagged |
+|---|---|---|---|
+| Parallel trends hold | -$5 (-1%) | -$150 (-22%) | 5% (false-alarm rate) |
+| Early adopters already improving | +$469 (+69%) | -$83 | 8% |
+| Local downturn at launch | -$445 (-66%) | -$532 | 5% |
+
+![Event studies vs. known effect](reports/figures/did_rollout.png)
+
+**Takeaways:** naive TWFE is biased under staggered launches even with parallel trends; pre-trend checks have little power and cannot see shocks that start at launch; a violated assumption can produce a tight interval that excludes the truth. Hence: randomise launch order, keep holdout markets, monitor local market indicators, and treat the seller-level RCT as primary evidence.
