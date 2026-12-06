@@ -43,7 +43,7 @@ STEPS = [
     ("All recorded sales",                          "TRUE"),
     ("Sold 2015 or later",                          "s.sale_date >= DATE '2015-01-01'"),
     ("Principal use = residential (6)",             "s.principal_use = 6"),
-    ("Statutory warranty deed (3)",                 "s.sale_instrument = 3"),
+    ("Warranty deed (2) or statutory warranty deed (3)", "s.sale_instrument IN (2, 3)"),
     ("Sale reason = none (1)",                      "s.sale_reason = 1"),
     ("No sale warnings",                            "s.sale_warning IS NULL"),
     ("Price >= $50,000",                            "s.sale_price >= 50000"),
