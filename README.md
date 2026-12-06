@@ -5,3 +5,14 @@
 - **Deed-coding change in 2020:** King County shifted market sales from *Statutory Warranty Deed* (code 3) to *Warranty Deed* (code 2). Filtering on code 3 alone silently dropped ~95% of 2021-2026 sales. Both codes are now included.
 - **Point-in-time features:** building data reflects today's home. Sales where the home was built or renovated after the sale date, or flagged "characteristics changed since sale", are excluded to prevent leakage.
 - **Recording lag:** Oct-Nov 2026 volumes are ~30% below the prior year vs ~6% for Aug-Sep, so they are incomplete. **Holdout = Apr 1 - Sep 30, 2026; training = sales through Mar 31, 2026.**
+
+## Checkpoint 1: Comparable-sales baseline (held-out Apr - Sep 2026)
+For each sale, the 10 most similar homes sold in the same area during the prior 180 days are time-adjusted and combined into an estimate with a 10th-90th percentile range. Only data available before the sale date is used.
+
+| Coverage | Median abs. error | Median bias | Within 10% | 80% interval coverage |
+|---|---|---|---|---|
+| 97.5% | 9.8% | +2.0% (overvalues) | 50.8% | 67.4% (too narrow) |
+
+![Where the comps baseline over- and undervalues](reports/figures/comps_bias.png)
+
+**Takeaways:** error and overvaluation rise with estimated value (winner's-curse risk on accepted offers); the stated range is overconfident; a few areas (e.g., 44, 66) are poorly served by comps. Full tables: `reports/comps_baseline_metrics.md`.
