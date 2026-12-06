@@ -30,3 +30,14 @@ LightGBM on ~229k prior sales; target = log(price / lagged market index) so the 
 ![GBM vs comps by value band](reports/figures/gbm_vs_comps.png)
 
 **Takeaways:** GBM wins in every band and its ranges hold out of time. Downside ranges are wider than upside (e.g., 0.80x-1.13x at $1-1.5M). Overvaluation persists, concentrated at $800k-1.5M; next step tests recency weighting.
+
+### Final valuation model (v2)
+Changes chosen on the calibration window only (never the holdout): 2-year recency half-life (calibration error 7.49% -> 6.85%), and a per-band bias correction equal to the median calibration error. Recency weighting improved accuracy but not bias, so the bias is structural (suspected cause: mix-sensitive market index).
+
+| Same 8,117 homes | Median abs. error | Within 10% | Median bias | 80% range coverage |
+|---|---|---|---|---|
+| Comps baseline | 9.8% | 50.8% | +2.0% | 67.4% |
+| GBM v1 | 7.4% | 62.8% | +2.7% | 80.2% |
+| **GBM v2 (final)** | **6.6%** | **67.4%** | **-1.0%** | **78.1%** |
+
+Caveats: the bias correction slightly overshoots (mild undervaluation, the conservative direction); range coverage is slightly below 80%, lowest at $800k-1M (74%). Next improvements: repeat-sales or area-level index, parcel coordinates from King County GIS.

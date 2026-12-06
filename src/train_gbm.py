@@ -57,13 +57,20 @@ test_m  = (d >= CAL_END) & (d <= TEST_END)
 print(f"train A: {train_a.sum():,}  calibration: {cal_m.sum():,}  "
       f"train B: {train_b.sum():,}  holdout: {test_m.sum():,}")
 
+import os
+HALF_LIFE = float(os.environ.get("HALF_LIFE_YEARS", "2"))  # 0 = equal weights
+
 PARAMS = dict(objective="regression", learning_rate=0.05, n_estimators=1500, num_leaves=63,
               min_child_samples=30, subsample=0.8, subsample_freq=1, colsample_bytree=0.8,
               reg_lambda=1.0, random_state=42, verbose=-1)
 
 def fit(mask):
     m = lgb.LGBMRegressor(**PARAMS)
-    m.fit(df.loc[mask, FEATURES], y[mask])
+    w = None
+    if HALF_LIFE > 0:  # recent sales count more: weight halves every HALF_LIFE years
+        age_years = (d[mask].max() - d[mask]).dt.days / 365.25
+        w = 0.5 ** (age_years / HALF_LIFE)
+    m.fit(df.loc[mask, FEATURES], y[mask], sample_weight=w)
     return m
 
 def predict_value(model, mask):
@@ -76,8 +83,11 @@ cal = df.loc[cal_m, ["sale_price"]].copy()
 cal["pred"] = predict_value(model_a, cal_m)
 cal["resid"] = np.log(cal["sale_price"]) - np.log(cal["pred"])     # actual vs predicted, log scale
 cal["band"] = pd.cut(cal["pred"], BINS, labels=LABELS)
-q = cal.groupby("band", observed=True)["resid"].quantile([0.10, 0.90]).unstack()
-q.columns = ["q_lo", "q_hi"]
+cal_err = np.exp(-cal["resid"]) - 1   # estimate / price - 1
+print(f"CALIBRATION (model A, half-life={HALF_LIFE}): median abs err {np.median(np.abs(cal_err)):.2%}, "
+      f"median signed err {np.median(cal_err):+.2%}")
+q = cal.groupby("band", observed=True)["resid"].quantile([0.10, 0.50, 0.90]).unstack()
+q.columns = ["q_lo", "q_mid", "q_hi"]   # q_mid = typical bias per band
 print("\nCalibrated range per band (multiplier on the estimate):")
 print(np.exp(q).round(3).to_string())
 
@@ -85,11 +95,13 @@ print(np.exp(q).round(3).to_string())
 print("\nTraining model B (final) ...")
 model_b = fit(train_b)
 test = df.loc[test_m, ["pin", "sale_date", "sale_price", "area"]].copy()
-test["est_value"] = predict_value(model_b, test_m)
-test["band"] = pd.cut(test["est_value"], BINS, labels=LABELS)
+test["raw_value"] = predict_value(model_b, test_m)
+test["band"] = pd.cut(test["raw_value"], BINS, labels=LABELS)
 test = test.merge(q, left_on="band", right_index=True, how="left")
-test["est_low"]  = test["est_value"] * np.exp(test["q_lo"])
-test["est_high"] = test["est_value"] * np.exp(test["q_hi"])
+BIAS_CORRECT = os.environ.get("BIAS_CORRECT", "1") == "1"
+test["est_value"] = test["raw_value"] * (np.exp(test["q_mid"]) if BIAS_CORRECT else 1.0)
+test["est_low"]   = test["raw_value"] * np.exp(test["q_lo"])     # range unchanged: same quantiles
+test["est_high"]  = test["raw_value"] * np.exp(test["q_hi"])
 test = test.drop_duplicates(["pin", "sale_date"])
 
 con.register("gbm_tmp", test[["pin", "sale_date", "sale_price", "area", "est_value", "est_low", "est_high"]])
