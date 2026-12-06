@@ -41,3 +41,18 @@ Changes chosen on the calibration window only (never the holdout): 2-year recenc
 | **GBM v2 (final)** | **6.6%** | **67.4%** | **-1.0%** | **78.1%** |
 
 Caveats: the bias correction slightly overshoots (mild undervaluation, the conservative direction); range coverage is slightly below 80%, lowest at $800k-1M (74%). Next improvements: repeat-sales or area-level index, parcel coordinates from King County GIS.
+
+## Checkpoint 3: Offer policy simulator (SIMULATED behaviour on real valuation errors)
+Seller acceptance, holding, renovation and resale are synthetic assumptions; valuation errors are the real holdout errors. Primary metric: expected contribution per eligible offer.
+
+| | Baseline | Uncertainty-adjusted (max profit) | Uncertainty-adjusted (most competitive) |
+|---|---|---|---|
+| Acceptance | 8.5% | 9.6% | **12.6%** |
+| Contribution / eligible offer | $2,543 | $2,819 | $2,549 |
+| Margin on purchases | 2.90% | 3.12% | 2.09% |
+| Loss-making purchases | 35.5% | 37.1% | 40.5% |
+| Capital / 1,000 offers | $90M | $92M | $125M |
+
+![Offer policy trade-off and stress tests](reports/figures/offer_policy_simulation.png)
+
+**Findings:** (1) Uncertainty score is informative, mainly for the least-certain fifth (9.2% error vs 5.3%). (2) Adjusted policy can win ~48% more deals at equal contribution, but with thinner margins and ~39% more capital. (3) Profit uplift of $276/offer is not distinguishable from zero (95% CI -$76 to $653) -> needs a pilot. (4) Break-even at a ~2.7% resale decline during holding. (5) Results flip negative if sellers are more price-sensitive than assumed; seller price sensitivity is the key unknown a pilot must measure. (6) Adjusted policy matches or beats baseline in every stress scenario.
