@@ -82,3 +82,6 @@ Seller acceptance, holding, renovation and resale are synthetic assumptions; val
 ## Decision dashboard
 `streamlit run app/dashboard.py` (after running `src/simulate_offers.py` and `src/build_dashboard_data.py`).
 Three tabs answer: **Where should we pilot?** (markets ranked by simulated contribution, filtered by valuation accuracy, bias, volume and local price trend), **How much downside can we tolerate?** (resale, holding-time and seller-sensitivity stress tests with a break-even map), **What evidence would make us stop?** (pre-registered stop rules and live price monitoring). Real data and simulated assumptions are labelled throughout.
+
+## Snowflake port
+The SQL layer (staging, cleaning funnel, comps baseline) also runs on Snowflake: `sql/snowflake/`. Raw files load through an internal stage with `COPY INTO` into all-VARCHAR RAW tables; models build in the ANALYTICS schema on an X-Small warehouse with auto-suspend and a 10-credit resource monitor. Scripts connect as a key-pair service user with a least-privilege role. Loading surfaced three real data quirks, each fixed in the file formats: invalid UTF-8 in buyer names, tab-separated .txt extracts, and literal backslashes and quotes in property names. `src/reconcile_snowflake.py` checks the Snowflake build against DuckDB step by step: see `reports/snowflake_reconciliation.md`.
